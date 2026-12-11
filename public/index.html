@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IBA RU · Email verification (BBA 08–11)</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main class="wrap">
+  <div class="card" id="formCard">
+    <h1>Confirm your email</h1>
+    <p class="sub">For IBA, University of Rajshahi students of BBA 08 to BBA 11. Enter your student ID, then verify your email with the code we send you.</p>
+
+    <label for="sid">Student ID</label>
+    <input id="sid" inputmode="numeric" autocomplete="off" placeholder="e.g. 2410285110">
+    <div class="hint" id="sidHint"></div>
+
+    <label for="email">Email address</label>
+    <input id="email" type="email" autocomplete="email" placeholder="you@gmail.com">
+    <div class="hint" id="emailHint"></div>
+    <button id="sendBtn" disabled>Send OTP</button>
+
+    <label for="otp">OTP</label>
+    <input id="otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6-digit code" disabled>
+    <div class="hint" id="otpHint"></div>
+    <button id="submitBtn" disabled>Submit</button>
+  </div>
+
+  <div class="card hidden" id="doneCard">
+    <div class="done">
+      <div class="tick">✓</div>
+      <h1>Thank you!</h1>
+      <p class="sub" id="doneText"></p>
+    </div>
+  </div>
+  <p class="foot">IBA, University of Rajshahi</p>
+</main>
+<script src="/config.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const hint = (id, text, cls = '') => { const el = $(id); el.textContent = text; el.className = 'hint ' + cls; };
+const emailOk = (e) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e.trim());
+let student = null, sentTo = '', timer = null;
+
+function refresh() {
+  $('sendBtn').disabled = !(student && emailOk($('email').value)) || !!timer;
+  $('submitBtn').disabled = !(sentTo && /^\d{6}$/.test($('otp').value.trim()));
+}
+
+async function lookup() {
+  const id = $('sid').value.trim();
+  student = null; refresh();
+  if (!id) return hint('sidHint', '');
+  hint('sidHint', 'Checking…');
+  try {
+    const r = await api.rpc('lookup_student', { p_student_id: id });
+    if (!r.found) return hint('sidHint', 'This ID is not on the BBA 08 to 11 list. Check the number.', 'err');
+    const batch = 'BBA ' + String(r.batch).padStart(2, '0');
+    if (r.submitted) return hint('sidHint', `${r.name} from ${batch} has already submitted (${r.email}).`, 'err');
+    student = r;
+    hint('sidHint', `${r.name} from ${batch}`, 'ok');
+  } catch { hint('sidHint', 'Could not check the ID. Try again.', 'err'); }
+  refresh();
+}
+
+function cooldown(sec) {
+  clearInterval(timer);
+  let left = sec;
+  const tick = () => {
+    if (left <= 0) { clearInterval(timer); timer = null; $('sendBtn').textContent = 'Resend OTP'; refresh(); return; }
+    $('sendBtn').textContent = `Resend OTP in ${left--}s`;
+  };
+  timer = setInterval(tick, 1000); tick(); refresh();
+}
+
+const sendMsgs = {
+  not_found: 'This ID is not on the list.', invalid_email: 'Enter a valid email address.',
+  already_submitted: 'This ID has already submitted an email.',
+  email_taken: 'This email is already used for another student ID.',
+  too_many: 'Too many codes for this ID. Try again in an hour.',
+  not_configured: 'Email sending is not set up yet. Please try again later.',
+};
+
+$('sid').addEventListener('change', lookup);
+$('sid').addEventListener('blur', () => { if (!student) lookup(); });
+$('sid').addEventListener('input', () => { student = null; sentTo = ''; $('otp').disabled = true; hint('sidHint', ''); refresh(); });
+$('email').addEventListener('input', () => { if (sentTo && $('email').value.trim().toLowerCase() !== sentTo) { sentTo = ''; $('otp').disabled = true; } hint('emailHint', ''); refresh(); });
+$('otp').addEventListener('input', refresh);
+
+$('sendBtn').addEventListener('click', async () => {
+  const email = $('email').value.trim().toLowerCase();
+  $('sendBtn').disabled = true; hint('emailHint', 'Sending code…');
+  const r = await api.fn('send-otp', { student_id: $('sid').value.trim(), email });
+  if (r.status === 'sent') {
+    sentTo = email; $('otp').disabled = false; $('otp').focus();
+    hint('emailHint', `Code sent to ${r.email}. Check your inbox and spam folder.`, 'ok');
+    cooldown(60);
+  } else if (r.status === 'wait') {
+    hint('emailHint', `Please wait ${r.retry_after}s before asking for another code.`, 'err'); cooldown(r.retry_after);
+  } else {
+    hint('emailHint', sendMsgs[r.status] || 'Could not send the code. Try again in a minute.', 'err'); refresh();
+  }
+});
+
+$('submitBtn').addEventListener('click', async () => {
+  $('submitBtn').disabled = true; hint('otpHint', 'Checking…');
+  try {
+    const r = await api.rpc('verify_and_submit', { p_student_id: $('sid').value.trim(), p_email: sentTo, p_code: $('otp').value.trim() });
+    if (r.status === 'ok') {
+      $('formCard').classList.add('hidden'); $('doneCard').classList.remove('hidden');
+      $('doneText').textContent = `${r.name}, your email ${sentTo} is verified and saved.`;
+      return;
+    }
+    const m = {
+      wrong_code: `Wrong code. ${r.left} tries left.`, expired: 'This code has expired. Send a new one.',
+      no_code: 'Send a code first.', too_many: 'Too many wrong tries. Send a new code.',
+      already_submitted: 'This ID has already submitted an email.', email_taken: 'This email is already used for another student ID.',
+    };
+    hint('otpHint', m[r.status] || 'Something went wrong. Try again.', 'err');
+  } catch { hint('otpHint', 'Could not submit. Try again.', 'err'); }
+  refresh();
+});
+</script>
+</body>
+</html>

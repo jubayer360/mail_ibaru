@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard · BBA 08–11 emails</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main class="wrap" id="loginWrap">
+  <div class="card">
+    <h1>Dashboard</h1>
+    <p class="sub">Enter the admin password to see and download the collected emails.</p>
+    <label for="pw">Admin password</label>
+    <input id="pw" type="password" autocomplete="current-password">
+    <div class="hint" id="pwHint"></div>
+    <button id="loginBtn">Open dashboard</button>
+  </div>
+</main>
+<main class="wrap wide hidden" id="dash">
+  <div class="card">
+    <h1>BBA 08–11 emails</h1>
+    <p class="sub" id="summary"></p>
+    <button class="secondary" id="allBtn" style="width:auto">Download all batches (CSV)</button>
+    <button class="secondary" id="reloadBtn" style="width:auto">Refresh</button>
+    <table>
+      <thead><tr><th>Batch</th><th>Submitted</th><th>Download</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</main>
+<script src="/config.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+let password = '', data = [];
+const label = (b) => 'BBA ' + String(b).padStart(2, '0');
+const cell = (v) => { const s = String(v ?? ''); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+
+function download(name, rows) {
+  const csv = ['Batch,Student ID,Name,Email,Verified at']
+    .concat(rows.map((r) => [label(r.batch), r.student_id, r.name, r.email || '',
+      r.verified_at ? new Date(r.verified_at).toLocaleString('en-GB', { timeZone: 'Asia/Dhaka' }) : ''].map(cell).join(',')))
+    .join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = name; a.click(); URL.revokeObjectURL(a.href);
+}
+
+function render() {
+  const done = data.filter((r) => r.email);
+  $('summary').textContent = `${done.length} of ${data.length} students have verified an email.`;
+  const batches = [...new Set(data.map((r) => r.batch))];
+  $('rows').innerHTML = '';
+  for (const b of batches) {
+    const all = data.filter((r) => r.batch === b), got = all.filter((r) => r.email);
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${label(b)}</td><td>${got.length} / ${all.length}</td><td></td>`;
+    const d1 = document.createElement('button'); d1.textContent = 'Emails';
+    d1.onclick = () => download(`${label(b)} emails.csv`, got);
+    const d2 = document.createElement('button'); d2.textContent = 'Not submitted'; d2.className = 'secondary';
+    d2.onclick = () => download(`${label(b)} not submitted.csv`, all.filter((r) => !r.email));
+    tr.lastChild.append(d1, d2); $('rows').append(tr);
+  }
+}
+
+async function load() {
+  const r = await api.fn('admin-export', { password });
+  if (r.status !== 'ok') {
+    $('pwHint').textContent = r.status === 'wrong_password' ? 'Wrong password.'
+      : r.status === 'not_configured' ? 'The admin password is not set up yet.' : 'Could not load. Try again.';
+    $('pwHint').className = 'hint err';
+    $('dash').classList.add('hidden'); $('loginWrap').classList.remove('hidden');
+    return;
+  }
+  data = r.rows; render();
+  $('loginWrap').classList.add('hidden'); $('dash').classList.remove('hidden');
+}
+
+$('loginBtn').onclick = () => { password = $('pw').value; $('pwHint').textContent = 'Checking…'; $('pwHint').className = 'hint'; load(); };
+$('pw').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('loginBtn').click(); });
+$('reloadBtn').onclick = load;
+$('allBtn').onclick = () => download('BBA 08-11 emails.csv', data.filter((r) => r.email));
+</script>
+</body>
+</html>
