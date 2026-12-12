@@ -3,16 +3,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>IBA RU · Email verification (BBA 08–11)</title>
+  <title>Something is cooking · IBA RU</title>
   <meta name="robots" content="noindex">
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
-<body>
+<body class="landing">
+<div class="bg" aria-hidden="true"><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span><span class="grid"></span></div>
 <main class="wrap">
-  <div class="card" id="formCard">
-    <h1 class="hero">Something is cooking <span>for you</span> 🍳</h1>
-    <p class="sub hero-sub">Just drop your email and join the waitlist.</p>
+  <header class="hero-wrap">
+    <span class="pill"><span class="dot"></span>BBA 08 – 11 · IBA, University of Rajshahi</span>
+    <h1 class="hero">Something is <span class="grad">cooking</span><br>for you.</h1>
+    <p class="hero-sub">Just drop your email and join the waitlist.</p>
+    <div class="steps"><span><b>1</b>Student ID</span><i></i><span><b>2</b>Email</span><i></i><span><b>3</b>Code</span></div>
+  </header>
 
+  <div class="card glass" id="formCard">
     <label for="sid">Student ID</label>
     <input id="sid" inputmode="numeric" autocomplete="off" placeholder="Your 10-digit student ID">
     <div class="hint" id="sidHint"></div>
@@ -20,22 +26,23 @@
     <label for="email">Email address</label>
     <input id="email" type="email" autocomplete="email" placeholder="you@gmail.com">
     <div class="hint" id="emailHint"></div>
-    <button id="sendBtn" disabled>Send OTP</button>
+    <button id="sendBtn" class="ghost" disabled>Send OTP</button>
 
     <label for="otp">OTP</label>
-    <input id="otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6-digit code" disabled>
+    <input id="otp" class="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="••••••" disabled>
     <div class="hint" id="otpHint"></div>
-    <button id="submitBtn" disabled>Submit</button>
+    <button id="submitBtn" class="cta" disabled>Join the waitlist →</button>
   </div>
 
-  <div class="card hidden" id="doneCard">
+  <div class="card glass hidden" id="doneCard">
     <div class="done">
-      <div class="tick">✓</div>
+      <div class="burst"><span>✓</span></div>
       <h1>You're on the waitlist!</h1>
       <p class="sub" id="doneText"></p>
+      <p class="tease">Stay tuned. Something good is on its way.</p>
     </div>
   </div>
-  <p class="foot">IBA, University of Rajshahi</p>
+  <p class="foot">Made for IBA, University of Rajshahi</p>
 </main>
 <script src="config.js"></script>
 <script>
@@ -56,7 +63,7 @@ async function lookup() {
   hint('sidHint', 'Checking…');
   try {
     const r = await api.rpc('lookup_student', { p_student_id: id });
-    if (!r.found) return hint('sidHint', 'This ID is not on the BBA 08 to 11 list. Check the number.', 'err');
+    if (!r.found) return hint('sidHint', 'This ID is not on the list. If you have already joined the IBA RU alumni site, you are all set.', 'err');
     const batch = 'BBA ' + String(r.batch).padStart(2, '0');
     if (r.submitted) return hint('sidHint', `${r.name} from ${batch} has already submitted (${r.email}).`, 'err');
     student = r;
