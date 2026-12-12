@@ -3,38 +3,64 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Dashboard · BBA 07–11 emails</title>
+  <title>Dashboard · IBA RU waitlist</title>
   <meta name="robots" content="noindex, nofollow">
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=7">
 </head>
-<body>
+<body class="landing">
+<div class="bg" aria-hidden="true"><span class="orb o1"></span><span class="grid"></span></div>
 <main class="wrap" id="loginWrap">
-  <div class="card">
-    <h1>Dashboard</h1>
-    <p class="sub">Enter the admin password to see and download the collected emails.</p>
+  <div class="card glass">
+    <h1 class="dash-h">Dashboard</h1>
+    <p class="sub dim">Enter the admin password to see and download the collected emails.</p>
     <label for="pw">Admin password</label>
     <input id="pw" type="password" autocomplete="current-password">
     <div class="hint" id="pwHint"></div>
-    <button id="loginBtn">Open dashboard</button>
+    <button id="loginBtn" class="cta">Open dashboard</button>
   </div>
 </main>
-<main class="wrap wide hidden" id="dash">
-  <div class="card">
-    <h1>BBA 07–11 emails</h1>
-    <p class="sub" id="summary"></p>
-    <button class="secondary" id="allBtn" style="width:auto">Download all batches (CSV)</button>
-    <button class="secondary" id="reloadBtn" style="width:auto">Refresh</button>
-    <table>
-      <thead><tr><th>Batch</th><th>Submitted</th><th>Download</th></tr></thead>
-      <tbody id="rows"></tbody>
-    </table>
+
+<main class="wrap dash hidden" id="dash">
+  <div class="dash-top">
+    <h1 class="dash-h">Waitlist dashboard</h1>
+    <div class="row-btns">
+      <button class="ghost sm" id="reloadBtn">Refresh</button>
+      <button class="cta sm" id="allBtn">Download all filled (CSV)</button>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><b id="kTotal">0</b><span>Students</span></div>
+    <div class="kpi"><b id="kDone" class="g">0</b><span>Filled</span></div>
+    <div class="kpi"><b id="kLeft" class="m">0</b><span>Not filled</span></div>
+    <div class="kpi"><b id="kPct" class="g">0%</b><span>Filled rate</span></div>
+  </div>
+
+  <div class="card glass charts">
+    <div class="donut-wrap">
+      <svg viewBox="0 0 120 120" class="donut"><circle cx="60" cy="60" r="48" class="trk"/><circle cx="60" cy="60" r="48" class="val" id="donutVal"/></svg>
+      <div class="donut-lbl"><b id="dPct">0%</b><span>filled</span></div>
+    </div>
+    <div class="bars" id="bars"></div>
+  </div>
+
+  <div class="card glass">
+    <div class="chips" id="batchChips"></div>
+    <div class="chips seg" id="statusChips">
+      <button data-s="left" class="on">Not filled</button><button data-s="done">Filled</button><button data-s="all">All</button>
+    </div>
+    <input id="q" placeholder="Search name or ID" class="search">
+    <div class="list-head"><span id="count"></span><button class="ghost sm" id="viewBtn">Download this list (CSV)</button></div>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Batch</th><th>Student ID</th><th>Name</th><th>Email</th></tr></thead><tbody id="list"></tbody></table></div>
   </div>
 </main>
 <script src="config.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
-let password = '', data = [];
+let password = '', data = [], fBatch = 'all', fStatus = 'left';
 const label = (b) => 'BBA ' + String(b).padStart(2, '0');
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const cell = (v) => { const s = String(v ?? ''); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
 
 function download(name, rows) {
@@ -47,22 +73,46 @@ function download(name, rows) {
   a.download = name; a.click(); URL.revokeObjectURL(a.href);
 }
 
-function render() {
-  const done = data.filter((r) => r.email);
-  $('summary').textContent = `${done.length} of ${data.length} students have verified an email.`;
-  const batches = [...new Set(data.map((r) => r.batch))];
-  $('rows').innerHTML = '';
-  for (const b of batches) {
-    const all = data.filter((r) => r.batch === b), got = all.filter((r) => r.email);
-    const tr = document.createElement('tr');
-    tr.innerHTML = `<td>${label(b)}</td><td>${got.length} / ${all.length}</td><td></td>`;
-    const d1 = document.createElement('button'); d1.textContent = 'Emails';
-    d1.onclick = () => download(`${label(b)} emails.csv`, got);
-    const d2 = document.createElement('button'); d2.textContent = 'Not submitted'; d2.className = 'secondary';
-    d2.onclick = () => download(`${label(b)} not submitted.csv`, all.filter((r) => !r.email));
-    tr.lastChild.append(d1, d2); $('rows').append(tr);
-  }
+function view() {
+  const q = $('q').value.trim().toLowerCase();
+  return data.filter((r) => (fBatch === 'all' || r.batch === fBatch)
+    && (fStatus === 'all' || (fStatus === 'done' ? !!r.email : !r.email))
+    && (!q || r.name.toLowerCase().includes(q) || r.student_id.includes(q)));
 }
+
+function renderList() {
+  const rows = view();
+  const what = fStatus === 'left' ? 'not filled' : fStatus === 'done' ? 'filled' : 'students';
+  $('count').textContent = `${rows.length} ${what}${fBatch === 'all' ? '' : ' in ' + label(fBatch)}`;
+  $('list').innerHTML = rows.map((r) => `<tr><td>${label(r.batch)}</td><td>${esc(r.student_id)}</td><td>${esc(r.name)}</td><td>${r.email ? esc(r.email) : '<span class="dim">—</span>'}</td></tr>`).join('')
+    || '<tr><td colspan="4" class="dim">Nobody here.</td></tr>';
+}
+
+function render() {
+  const done = data.filter((r) => r.email).length, total = data.length, pct = total ? Math.round(done * 100 / total) : 0;
+  $('kTotal').textContent = total; $('kDone').textContent = done; $('kLeft').textContent = total - done;
+  $('kPct').textContent = $('dPct').textContent = pct + '%';
+  const C = 2 * Math.PI * 48; $('donutVal').style.strokeDasharray = `${C * pct / 100} ${C}`;
+  const batches = [...new Set(data.map((r) => r.batch))].sort((a, b) => a - b);
+  $('bars').innerHTML = batches.map((b) => {
+    const all = data.filter((r) => r.batch === b), got = all.filter((r) => r.email).length, p = all.length ? got * 100 / all.length : 0;
+    return `<button class="bar" data-b="${b}"><span class="bl">${label(b)}</span><span class="bt"><i style="width:${p}%"></i></span><span class="bn">${got}/${all.length}</span></button>`;
+  }).join('');
+  $('batchChips').innerHTML = `<button data-b="all" class="${fBatch === 'all' ? 'on' : ''}">All batches</button>` +
+    batches.map((b) => `<button data-b="${b}" class="${fBatch === b ? 'on' : ''}">${label(b)}</button>`).join('');
+  renderList();
+}
+
+function setBatch(b) { fBatch = b === 'all' ? 'all' : Number(b); render(); }
+$('batchChips').onclick = (e) => { const b = e.target.closest('button'); if (b) setBatch(b.dataset.b); };
+$('bars').onclick = (e) => { const b = e.target.closest('.bar'); if (b) { fStatus = 'left'; setStatusUI(); setBatch(b.dataset.b); } };
+function setStatusUI() { for (const x of $('statusChips').children) x.classList.toggle('on', x.dataset.s === fStatus); }
+$('statusChips').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; fStatus = b.dataset.s; setStatusUI(); renderList(); };
+$('q').addEventListener('input', renderList);
+$('viewBtn').onclick = () => {
+  const n = (fBatch === 'all' ? 'All batches' : label(fBatch)) + ' ' + (fStatus === 'left' ? 'not filled' : fStatus === 'done' ? 'filled' : 'all');
+  download(n + '.csv', view());
+};
 
 async function load() {
   const r = await api.fn('admin-export', { password });
@@ -80,7 +130,7 @@ async function load() {
 $('loginBtn').onclick = () => { password = $('pw').value; $('pwHint').textContent = 'Checking…'; $('pwHint').className = 'hint'; load(); };
 $('pw').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('loginBtn').click(); });
 $('reloadBtn').onclick = load;
-$('allBtn').onclick = () => download('BBA 07-11 emails.csv', data.filter((r) => r.email));
+$('allBtn').onclick = () => download('All batches filled.csv', data.filter((r) => r.email));
 </script>
 </body>
 </html>

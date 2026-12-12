@@ -71,3 +71,41 @@ body.landing { min-height: 100vh; background: #0b0c0c; color: #e5e7eb; font-fami
 .landing .about h2 { font-size: 13px; margin: 0 0 6px; color: #d1d5db; letter-spacing: .3px; }
 .landing .about p { margin: 0 0 6px; }
 .landing .about a { color: #4ade80; text-decoration: none; }
+/* ---------- dashboard ---------- */
+.landing .dash { max-width: 900px; }
+.dash-h { font-family: "Montserrat", "Inter", sans-serif; color: #fff; font-size: 26px; margin: 0 0 6px; }
+.landing .dim { color: #6b7280; }
+.dash-top { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+.row-btns { display: flex; gap: 8px; }
+.landing button.sm { width: auto; margin: 0; padding: 9px 14px; font-size: 13px; }
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+.kpi { background: linear-gradient(160deg, #15201a, #111413); border: 1px solid rgba(255,255,255,.08); border-radius: 14px; padding: 16px; text-align: center; }
+.kpi b { display: block; font-family: "Montserrat", sans-serif; font-size: 28px; color: #fff; }
+.kpi b.g { color: #4ade80; } .kpi b.m { color: #fbbf24; }
+.kpi span { font-size: 11px; letter-spacing: 1.4px; text-transform: uppercase; color: #9ca3af; }
+.landing .charts { display: grid; grid-template-columns: 170px 1fr; gap: 24px; align-items: center; margin-bottom: 14px; }
+.donut-wrap { position: relative; width: 150px; height: 150px; margin: auto; }
+.donut { width: 100%; height: 100%; transform: rotate(-90deg); }
+.donut circle { fill: none; stroke-width: 12; }
+.donut .trk { stroke: rgba(255,255,255,.07); }
+.donut .val { stroke: #22c55e; stroke-linecap: round; stroke-dasharray: 0 999; transition: stroke-dasharray .8s ease; }
+.donut-lbl { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.donut-lbl b { font-family: "Montserrat", sans-serif; font-size: 26px; color: #fff; }
+.donut-lbl span { font-size: 12px; color: #9ca3af; }
+.bars { display: grid; gap: 10px; }
+.landing button.bar { display: grid; grid-template-columns: 64px 1fr 56px; gap: 10px; align-items: center; width: 100%; margin: 0; padding: 6px 8px; background: transparent; border: 1px solid transparent; border-radius: 10px; color: #d1d5db; font-size: 13px; font-weight: 600; text-align: left; }
+.landing button.bar:hover { background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.08); }
+.bt { height: 12px; border-radius: 99px; background: rgba(255,255,255,.07); overflow: hidden; }
+.bt i { display: block; height: 100%; background: #22c55e; border-radius: 99px; transition: width .8s ease; }
+.bn { text-align: right; color: #9ca3af; font-weight: 500; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.landing .chips button { width: auto; margin: 0; padding: 8px 14px; font-size: 13px; border-radius: 99px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); color: #d1d5db; }
+.landing .chips button.on { background: #16a34a; border-color: #16a34a; color: #fff; }
+.landing .chips.seg button.on { background: rgba(34,197,94,.15); border-color: rgba(34,197,94,.5); color: #4ade80; }
+.landing input.search { margin: 4px 0 12px; }
+.list-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; color: #9ca3af; margin-bottom: 8px; }
+.tbl-wrap { max-height: 520px; overflow: auto; border-radius: 12px; border: 1px solid rgba(255,255,255,.06); }
+.landing .tbl { margin: 0; font-size: 13px; }
+.landing .tbl th { position: sticky; top: 0; background: #121615; color: #9ca3af; font-weight: 600; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; }
+.landing .tbl td, .landing .tbl th { border-bottom: 1px solid rgba(255,255,255,.06); color: #e5e7eb; }
+@media (max-width: 640px) { .kpis { grid-template-columns: repeat(2, 1fr); } .landing .charts { grid-template-columns: 1fr; } }
