@@ -20,7 +20,7 @@
 
   <div class="card glass" id="formCard">
     <label for="sid">Student ID</label>
-    <input id="sid" inputmode="numeric" autocomplete="off" placeholder="Your 10-digit student ID">
+    <input id="sid" inputmode="numeric" pattern="[0-9]*" maxlength="10" autocomplete="off" placeholder="Your 10-digit student ID">
     <div class="hint" id="sidHint"></div>
 
     <label for="email">Email address</label>
@@ -29,7 +29,7 @@
     <button id="sendBtn" class="ghost" disabled>Send OTP</button>
 
     <label for="otp">OTP</label>
-    <input id="otp" class="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="••••••" disabled>
+    <input id="otp" class="code" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder="••••••" disabled>
     <div class="hint" id="otpHint"></div>
     <button id="submitBtn" class="cta" disabled>Join the waitlist →</button>
   </div>
@@ -48,7 +48,9 @@
 <script>
 const $ = (id) => document.getElementById(id);
 const hint = (id, text, cls = '') => { const el = $(id); el.textContent = text; el.className = 'hint ' + cls; };
-const emailOk = (e) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e.trim());
+const emailOk = (e) => /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/.test(e.trim());
+const digitsOnly = (el, max) => el.addEventListener('input', () => { const v = el.value.replace(/\D/g, '').slice(0, max); if (v !== el.value) el.value = v; });
+digitsOnly($('sid'), 10); digitsOnly($('otp'), 6);
 let student = null, sentTo = '', timer = null;
 
 function refresh() {
@@ -60,6 +62,7 @@ async function lookup() {
   const id = $('sid').value.trim();
   student = null; refresh();
   if (!id) return hint('sidHint', '');
+  if (!/^\d{10}$/.test(id)) return hint('sidHint', 'Student ID must be 10 digits.', 'err');
   hint('sidHint', 'Checking…');
   try {
     const r = await api.rpc('lookup_student', { p_student_id: id });
@@ -92,7 +95,8 @@ const sendMsgs = {
 
 $('sid').addEventListener('change', lookup);
 $('sid').addEventListener('blur', () => { if (!student) lookup(); });
-$('sid').addEventListener('input', () => { student = null; sentTo = ''; $('otp').disabled = true; hint('sidHint', ''); refresh(); });
+$('sid').addEventListener('input', () => { student = null; sentTo = ''; $('otp').disabled = true; hint('sidHint', ''); refresh(); if ($('sid').value.length === 10) lookup(); });
+$('email').addEventListener('blur', () => { const v = $('email').value.trim(); if (v && !emailOk(v)) hint('emailHint', 'Enter a valid email address, like name@gmail.com.', 'err'); });
 $('email').addEventListener('input', () => { if (sentTo && $('email').value.trim().toLowerCase() !== sentTo) { sentTo = ''; $('otp').disabled = true; } hint('emailHint', ''); refresh(); });
 $('otp').addEventListener('input', refresh);
 
