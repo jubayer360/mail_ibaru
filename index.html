@@ -44,20 +44,20 @@
     <label for="otp">Verification code</label>
     <input id="otp" class="code" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder="••••••" disabled>
     <div class="hint" id="otpHint"></div>
-    <button id="submitBtn" class="cta" disabled>Join the waitlist →</button>
+    <button id="submitBtn" class="cta" disabled>Claim your identity →</button>
   </div>
 
   <div class="card glass hidden" id="doneCard">
     <div class="done">
       <div class="burst"><span>✓</span></div>
-      <h1>You're on the waitlist!</h1>
+      <h1>Your identity is claimed!</h1>
       <p class="sub" id="doneText"></p>
       <p class="tease">Stay tuned. Something good is on its way.</p>
     </div>
   </div>
   <section class="about">
     <h2>About this page</h2>
-    <p>This is the waitlist for the IBA RU Network. Your student ID and email are used only for verification.</p>
+    <p>Join the IBA RU Network waitlist to claim your identity. Your student ID and email are used only for verification.</p>
     <p>The 6-digit code only confirms that the email is yours. Your password is never saved.</p>
   </section>
   <p class="foot">IBA RU Network · Institute of Business Administration, University of Rajshahi</p>
@@ -139,7 +139,7 @@ $('submitBtn').addEventListener('click', async () => {
     const r = await api.rpc('verify_and_submit', { p_student_id: $('sid').value.trim(), p_email: sentTo, p_code: $('otp').value.trim() });
     if (r.status === 'ok') {
       $('formCard').classList.add('hidden'); $('doneCard').classList.remove('hidden');
-      $('doneText').textContent = `${r.name}, you're on the waitlist. We'll write to ${sentTo} when it's ready.`;
+      $('doneText').textContent = `${r.name}, your identity is claimed and you're on the waitlist. We'll write to ${sentTo} when it's ready.`;
       return;
     }
     const m = {
