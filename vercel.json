@@ -1,5 +1,5 @@
 {
-  "outputDirectory": "docs",
+  "outputDirectory": ".",
   "cleanUrls": true,
   "headers": [
     { "source": "/(.*)", "headers": [
