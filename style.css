@@ -24,3 +24,6 @@ td button { width: auto; margin: 0 6px 0 0; padding: 7px 10px; font-size: 13px; 
 .hidden { display: none; }
 
 .badge { display: inline-block; background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; border-radius: 999px; padding: 4px 12px; font-size: 12px; font-weight: 600; margin-bottom: 12px; }
+.hero { font-size: 30px; line-height: 1.15; font-weight: 800; letter-spacing: -.5px; margin-bottom: 8px; }
+.hero span { background: linear-gradient(90deg,#4f46e5,#db2777); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero-sub { font-size: 16px; color: #334155; }
