@@ -4,9 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Something is cooking · IBA RU</title>
-  <meta name="robots" content="noindex">
+  <meta name="description" content="Waitlist for IBA, University of Rajshahi students, run by the IBA RU Network. Verify your student email to hear first when it launches.">
+  <meta name="theme-color" content="#0b0c0c">
+  <meta property="og:title" content="Something is cooking · IBA RU Network">
+  <meta property="og:description" content="Join the IBA RU Network waitlist with your student ID and email.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2316a34a'/%3E%3Ctext x='16' y='22' font-size='14' font-family='Arial' font-weight='700' text-anchor='middle' fill='white'%3EIBA%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
 </head>
 <body class="landing">
 <div class="bg" aria-hidden="true"><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span><span class="grid"></span></div>
@@ -26,9 +30,9 @@
     <label for="email">Email address</label>
     <input id="email" type="email" autocomplete="email" placeholder="you@gmail.com">
     <div class="hint" id="emailHint"></div>
-    <button id="sendBtn" class="ghost" disabled>Send OTP</button>
+    <button id="sendBtn" class="ghost" disabled>Send code</button>
 
-    <label for="otp">OTP</label>
+    <label for="otp">Verification code</label>
     <input id="otp" class="code" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder="••••••" disabled>
     <div class="hint" id="otpHint"></div>
     <button id="submitBtn" class="cta" disabled>Join the waitlist →</button>
@@ -42,7 +46,12 @@
       <p class="tease">Stay tuned. Something good is on its way.</p>
     </div>
   </div>
-  <p class="foot">Made for IBA, University of Rajshahi</p>
+  <section class="about">
+    <h2>About this page</h2>
+    <p>This is the waitlist of the <a href="https://ibarualumni.vercel.app" rel="noopener">IBA RU Network</a>, the alumni network of IBA, University of Rajshahi. We only keep your student ID and email, to tell you when it launches.</p>
+    <p>The 6-digit code only confirms that the email is yours. We will never ask for a password.</p>
+  </section>
+  <p class="foot">IBA RU Network · Institute of Business Administration, University of Rajshahi</p>
 </main>
 <script src="config.js"></script>
 <script>
@@ -79,8 +88,8 @@ function cooldown(sec) {
   clearInterval(timer);
   let left = sec;
   const tick = () => {
-    if (left <= 0) { clearInterval(timer); timer = null; $('sendBtn').textContent = 'Resend OTP'; refresh(); return; }
-    $('sendBtn').textContent = `Resend OTP in ${left--}s`;
+    if (left <= 0) { clearInterval(timer); timer = null; $('sendBtn').textContent = 'Resend code'; refresh(); return; }
+    $('sendBtn').textContent = `Resend code in ${left--}s`;
   };
   timer = setInterval(tick, 1000); tick(); refresh();
 }

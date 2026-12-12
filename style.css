@@ -67,3 +67,7 @@ body.landing { min-height: 100vh; background: #0b0c0c; color: #e5e7eb; font-fami
 .tease { color: #4ade80; font-size: 14px; font-weight: 600; margin: 0; }
 .landing .foot { color: #4b5563; }
 @media (prefers-reduced-motion: reduce) { .landing * { animation: none !important; } }
+.landing .about { margin-top: 22px; padding: 18px 20px; border-radius: 14px; border: 1px solid rgba(255,255,255,.07); background: rgba(255,255,255,.02); font-size: 13px; line-height: 1.6; color: #9ca3af; }
+.landing .about h2 { font-size: 13px; margin: 0 0 6px; color: #d1d5db; letter-spacing: .3px; }
+.landing .about p { margin: 0 0 6px; }
+.landing .about a { color: #4ade80; text-decoration: none; }
