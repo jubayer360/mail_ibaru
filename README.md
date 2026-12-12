@@ -4,7 +4,7 @@ Standalone form for IBA, University of Rajshahi students of BBA 08 to BBA 11:
 student ID (shows name and batch), email, OTP by email, submit. A password-protected
 dashboard (`/admin`) downloads names, IDs and emails by batch as CSV.
 
-- `public/` static site (deploy on Vercel, no build step). Supabase URL and publishable key in `public/config.js`.
+- `docs/` static site (GitHub Pages from /docs, or Vercel; no build step). Supabase URL and publishable key in `docs/config.js`.
 - `supabase/migrations/001_schema.sql` tables and functions. The roster is seeded separately (not in this repo).
 - `supabase/functions/send-otp` emails the code; `supabase/functions/admin-export` serves the dashboard.
 
