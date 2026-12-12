@@ -1,7 +1,7 @@
 // Public values only (the publishable key is meant to be in the browser).
 window.APP_CONFIG = {
-  supabaseUrl: 'SUPABASE_URL_HERE',
-  publishableKey: 'SUPABASE_PUBLISHABLE_KEY_HERE',
+  supabaseUrl: 'https://bpvrsigvdbfjmnqbkwfr.supabase.co',
+  publishableKey: 'sb_publishable_MdNrsAfyZv5NoO1JZ5kr1A_OobxReaL',
 };
 
 window.api = {
@@ -19,7 +19,7 @@ window.api = {
     const c = window.APP_CONFIG;
     const r = await fetch(`${c.supabaseUrl}/functions/v1/${name}`, {
       method: 'POST',
-      headers: { apikey: c.publishableKey, Authorization: `Bearer ${c.publishableKey}`, 'Content-Type': 'application/json' },
+      headers: { apikey: c.publishableKey, 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     });
     let data = {};

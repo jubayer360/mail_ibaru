@@ -133,3 +133,4 @@ revoke all on function public.issue_otp(text, text), public.invalidate_otp(uuid)
   from public, anon, authenticated;
 revoke all on function public.lookup_student(text), public.verify_and_submit(text, text, text) from public;
 grant execute on function public.lookup_student(text), public.verify_and_submit(text, text, text) to anon, authenticated;
+grant execute on function public.issue_otp(text, text), public.invalidate_otp(uuid), public.export_rows() to service_role;
