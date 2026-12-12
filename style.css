@@ -22,3 +22,5 @@ table { width: 100%; border-collapse: collapse; margin-top: 18px; font-size: 14p
 th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #e2e8f0; }
 td button { width: auto; margin: 0 6px 0 0; padding: 7px 10px; font-size: 13px; }
 .hidden { display: none; }
+
+.badge { display: inline-block; background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; border-radius: 999px; padding: 4px 12px; font-size: 12px; font-weight: 600; margin-bottom: 12px; }

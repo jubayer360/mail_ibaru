@@ -10,8 +10,9 @@
 <body>
 <main class="wrap">
   <div class="card" id="formCard">
-    <h1>Confirm your email</h1>
-    <p class="sub">For IBA, University of Rajshahi students of BBA 08 to BBA 11. Enter your student ID, then verify your email with the code we send you.</p>
+    <span class="badge">🍳 Something is cooking</span>
+    <h1>Something is cooking for you</h1>
+    <p class="sub">BBA 08 to BBA 11 of IBA, University of Rajshahi: just drop your email and join the waitlist. Enter your student ID, then verify your email with the code we send you.</p>
 
     <label for="sid">Student ID</label>
     <input id="sid" inputmode="numeric" autocomplete="off" placeholder="Your 10-digit student ID">
@@ -31,7 +32,7 @@
   <div class="card hidden" id="doneCard">
     <div class="done">
       <div class="tick">✓</div>
-      <h1>Thank you!</h1>
+      <h1>You're on the waitlist!</h1>
       <p class="sub" id="doneText"></p>
     </div>
   </div>
@@ -110,7 +111,7 @@ $('submitBtn').addEventListener('click', async () => {
     const r = await api.rpc('verify_and_submit', { p_student_id: $('sid').value.trim(), p_email: sentTo, p_code: $('otp').value.trim() });
     if (r.status === 'ok') {
       $('formCard').classList.add('hidden'); $('doneCard').classList.remove('hidden');
-      $('doneText').textContent = `${r.name}, your email ${sentTo} is verified and saved.`;
+      $('doneText').textContent = `${r.name}, you're on the waitlist. We'll write to ${sentTo} when it's ready.`;
       return;
     }
     const m = {
