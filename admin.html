@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Dashboard · BBA 08–11 emails</title>
+  <title>Dashboard · BBA 07–11 emails</title>
   <meta name="robots" content="noindex, nofollow">
   <link rel="stylesheet" href="style.css?v=4">
 </head>
@@ -20,7 +20,7 @@
 </main>
 <main class="wrap wide hidden" id="dash">
   <div class="card">
-    <h1>BBA 08–11 emails</h1>
+    <h1>BBA 07–11 emails</h1>
     <p class="sub" id="summary"></p>
     <button class="secondary" id="allBtn" style="width:auto">Download all batches (CSV)</button>
     <button class="secondary" id="reloadBtn" style="width:auto">Refresh</button>
@@ -80,7 +80,7 @@ async function load() {
 $('loginBtn').onclick = () => { password = $('pw').value; $('pwHint').textContent = 'Checking…'; $('pwHint').className = 'hint'; load(); };
 $('pw').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('loginBtn').click(); });
 $('reloadBtn').onclick = load;
-$('allBtn').onclick = () => download('BBA 08-11 emails.csv', data.filter((r) => r.email));
+$('allBtn').onclick = () => download('BBA 07-11 emails.csv', data.filter((r) => r.email));
 </script>
 </body>
 </html>

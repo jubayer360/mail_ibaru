@@ -1,6 +1,6 @@
-# BBA 08–11 email collection
+# BBA 07–11 email collection
 
-Standalone form for IBA, University of Rajshahi students of BBA 08 to BBA 11:
+Standalone form for IBA, University of Rajshahi students of BBA 07 to BBA 11:
 student ID (shows name and batch), email, OTP by email, submit. A password-protected
 dashboard (`/admin`) downloads names, IDs and emails by batch as CSV.
 
